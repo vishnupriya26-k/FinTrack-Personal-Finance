@@ -1,0 +1,1317 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack - Personal Finance Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #222;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px 6%;
+        }
+
+        header h1 {
+            font-size: 27px;
+        }
+
+        header p {
+            margin-top: 6px;
+            color: #cbd5e1;
+        }
+
+        .container {
+            width: 88%;
+            margin: 30px auto;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .card h2 {
+            margin-top: 15px;
+            font-size: 27px;
+        }
+
+        .income h2 { color: #16a34a; }
+        .expense h2 { color: #dc2626; }
+        .balance h2 { color: #2563eb; }
+
+        .section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        .section h2 {
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+        }
+
+        .income-text {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        .expense-text {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .chart-container {
+            max-width: 500px;
+            margin: auto;
+        }
+
+        #message,
+        #importMessage,
+        #analyticsMessage,
+        #categoryMessage {
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        @media(max-width: 700px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                width: 94%;
+            }
+
+            .section {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>FinTrack</h1>
+    <p>Personal Finance & Budget Analytics Dashboard</p>
+</header>
+
+<div class="container">
+
+    <!-- Summary Cards -->
+    <div class="cards">
+
+        <div class="card income">
+            <h3>Total Income</h3>
+            <h2 id="totalIncome">₹0.00</h2>
+        </div>
+
+        <div class="card expense">
+            <h3>Total Expense</h3>
+            <h2 id="totalExpense">₹0.00</h2>
+        </div>
+
+        <div class="card balance">
+            <h3>Available Balance</h3>
+            <h2 id="balance">₹0.00</h2>
+        </div>
+
+    </div>
+
+    <!-- Add Transaction -->
+    <div class="section">
+
+        <h2>Add Transaction</h2>
+
+        <form id="transactionForm">
+
+            <div class="form-grid">
+
+                <select id="category" required>
+                    <option value="">Select Category</option>
+                </select>
+
+                <input type="text" id="title"
+                    placeholder="Transaction title" required>
+
+                <input type="number" id="amount"
+                    placeholder="Amount"
+                    min="0.01" step="0.01" required>
+
+                <select id="type" required>
+                    <option value="INCOME">Income</option>
+                    <option value="EXPENSE">Expense</option>
+                </select>
+
+                <input type="date" id="date" required>
+
+                <input type="text" id="description"
+                    placeholder="Description">
+
+            </div>
+
+            <button type="submit">Add Transaction</button>
+
+            <p id="message"></p>
+
+        </form>
+
+    </div>
+
+    <!-- CSV Import Section -->
+    <div class="section">
+
+        <h2>Import Bank Statement</h2>
+
+        <input
+            type="file"
+            id="csvFile"
+            accept=".csv"
+        >
+
+        <button onclick="importCSV()">
+            Import CSV
+        </button>
+
+        <p id="importMessage"></p>
+
+    </div>
+
+    <!-- Income vs Expense Chart -->
+    <div class="section">
+
+        <h2>Income vs Expense</h2>
+
+        <div class="chart-container">
+            <canvas id="financeChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- Budget Analytics -->
+    <div class="section">
+
+        <h2>Monthly Budget Analytics</h2>
+
+        <div style="display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap;">
+
+            <input type="month"
+                   id="budgetMonth"
+                   style="max-width:200px;">
+
+            <button type="button"
+                    onclick="loadBudgetAnalytics()"
+                    style="margin-top:0;">
+                View Budget
+            </button>
+
+        </div>
+
+        <div id="budgetContainer">
+            Loading budgets...
+        </div>
+
+    </div>
+
+    <!-- Monthly Financial Analytics -->
+    <div class="section">
+
+        <h2>Monthly Financial Analytics</h2>
+
+        <div style="display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap;">
+
+            <input type="month"
+                   id="analyticsMonth"
+                   style="max-width:200px;">
+
+            <button type="button"
+                    onclick="loadAllAnalytics()"
+                    style="margin-top:0;">
+                View Analytics
+            </button>
+
+        </div>
+
+        <div class="cards">
+
+            <div class="card income">
+                <h3>Monthly Income</h3>
+                <h2 id="monthlyIncome">₹0.00</h2>
+            </div>
+
+            <div class="card expense">
+                <h3>Monthly Expense</h3>
+                <h2 id="monthlyExpense">₹0.00</h2>
+            </div>
+
+            <div class="card balance">
+                <h3>Monthly Savings</h3>
+                <h2 id="monthlySavings">₹0.00</h2>
+            </div>
+
+        </div>
+
+        <h3>Income vs Expense</h3>
+
+        <div class="chart-container">
+            <canvas id="monthlyChart"></canvas>
+        </div>
+
+        <h3 style="margin-top:30px;">Savings Overview</h3>
+
+        <div class="chart-container">
+            <canvas id="savingsChart"></canvas>
+        </div>
+
+        <p id="analyticsMessage"></p>
+
+    </div>
+
+    <!-- Category-wise Expense Analytics -->
+    <div class="section">
+
+        <h2>Category-wise Expense Analytics</h2>
+
+        <div class="chart-container">
+            <canvas id="categoryChart"></canvas>
+        </div>
+
+        <p id="categoryMessage"></p>
+
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="section">
+
+        <h2>Recent Transactions</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Amount</th>
+                    <th>Type</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="transactionTable">
+                <tr>
+                    <td colspan="5">Loading transactions...</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+
+    const API = "http://localhost:8080/api/transactions";
+
+    // Chart variables
+    let financeChart;
+    let monthlyChart;
+    let savingsChart;
+    let categoryChart;
+
+    let editingId = null;
+
+    // Set current month
+    const currentMonth = new Date().toISOString().slice(0, 7);
+
+    document.getElementById("analyticsMonth").value = currentMonth;
+    document.getElementById("budgetMonth").value = currentMonth;
+
+    // Set today's date
+    document.getElementById("date").value =
+        new Date().toISOString().split("T")[0];
+
+
+    // =====================================
+    // MONTHLY FINANCIAL ANALYTICS
+    // =====================================
+
+    async function loadMonthlyAnalytics() {
+
+        const month = document.getElementById("analyticsMonth").value;
+        const message = document.getElementById("analyticsMessage");
+
+        if (!month) {
+            message.innerText = "Please select a month.";
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                `http://localhost:8080/api/analytics/monthly?userId=1&month=${month}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load monthly analytics");
+            }
+
+            const data = await response.json();
+
+            document.getElementById("monthlyIncome").innerText =
+                formatCurrency(data.totalIncome);
+
+            document.getElementById("monthlyExpense").innerText =
+                formatCurrency(data.totalExpense);
+
+            document.getElementById("monthlySavings").innerText =
+                formatCurrency(data.savings);
+
+            updateMonthlyCharts(data);
+
+            message.innerText =
+                "Monthly analytics loaded successfully.";
+
+        } catch (error) {
+
+            message.innerText = error.message;
+            console.error(error);
+
+        }
+    }
+
+
+    // Update monthly charts
+    function updateMonthlyCharts(data) {
+
+        if (monthlyChart) monthlyChart.destroy();
+        if (savingsChart) savingsChart.destroy();
+
+        monthlyChart = new Chart(
+            document.getElementById("monthlyChart"),
+            {
+                type: "bar",
+
+                data: {
+                    labels: ["Income", "Expense", "Savings"],
+
+                    datasets: [{
+                        label: "Amount (₹)",
+
+                        data: [
+                            Number(data.totalIncome),
+                            Number(data.totalExpense),
+                            Number(data.savings)
+                        ],
+
+                        backgroundColor: [
+                            "#16a34a",
+                            "#dc2626",
+                            "#2563eb"
+                        ]
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        );
+
+        const savings = Math.max(Number(data.savings), 0);
+        const expense = Number(data.totalExpense);
+
+        savingsChart = new Chart(
+            document.getElementById("savingsChart"),
+            {
+                type: "doughnut",
+
+                data: {
+                    labels: ["Savings", "Expenses"],
+
+                    datasets: [{
+                        data: [savings, expense],
+
+                        backgroundColor: [
+                            "#2563eb",
+                            "#dc2626"
+                        ],
+
+                        borderWidth: 0
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+
+                    plugins: {
+                        legend: {
+                            position: "bottom"
+                        }
+                    }
+                }
+            }
+        );
+    }
+
+
+    // Load both monthly and category analytics
+    async function loadAllAnalytics() {
+
+        await Promise.all([
+            loadMonthlyAnalytics(),
+            loadCategoryAnalytics()
+        ]);
+
+    }
+
+
+    // =====================================
+    // CATEGORY-WISE EXPENSE ANALYTICS
+    // =====================================
+
+    async function loadCategoryAnalytics() {
+
+        const month = document.getElementById("analyticsMonth").value;
+        const message = document.getElementById("categoryMessage");
+
+        if (!month) {
+            message.innerText = "Please select a month.";
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                `http://localhost:8080/api/analytics/categories?userId=1&month=${month}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load category analytics");
+            }
+
+            const data = await response.json();
+
+            updateCategoryChart(data);
+
+            message.innerText = data.length > 0
+                ? "Category analytics loaded successfully."
+                : "No expense categories found for this month.";
+
+        } catch (error) {
+
+            message.innerText = error.message;
+            console.error(error);
+
+        }
+    }
+
+
+    // Display category-wise doughnut chart
+    function updateCategoryChart(data) {
+
+        const canvas = document.getElementById("categoryChart");
+
+        if (categoryChart) {
+            categoryChart.destroy();
+            categoryChart = null;
+        }
+
+        if (!data || data.length === 0) {
+            return;
+        }
+
+        const labels = data.map(item => item.category);
+        const amounts = data.map(item => Number(item.amount));
+
+        categoryChart = new Chart(canvas, {
+
+            type: "doughnut",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: "Expense Amount",
+
+                    data: amounts,
+
+                    backgroundColor: [
+                        "#2563eb",
+                        "#16a34a",
+                        "#dc2626",
+                        "#f59e0b",
+                        "#9333ea",
+                        "#0891b2",
+                        "#ec4899"
+                    ],
+
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom"
+                    },
+
+                    tooltip: {
+                        callbacks: {
+
+                            label: function(context) {
+
+                                return context.label + ": " +
+                                    formatCurrency(context.raw);
+
+                            }
+
+                        }
+                    }
+
+                }
+            }
+
+        });
+    }
+
+
+    // =====================================
+    // BUDGET ANALYTICS
+    // =====================================
+
+    async function loadBudgetAnalytics() {
+
+        const monthInput = document.getElementById("budgetMonth");
+        const container = document.getElementById("budgetContainer");
+
+        const month = monthInput.value;
+
+        if (!month) {
+            container.textContent = "Please select a month.";
+            return;
+        }
+
+        container.textContent = "Loading budgets...";
+
+        try {
+
+            const response = await fetch(
+                `http://localhost:8080/api/budgets/analytics?month=${month}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load budget analytics");
+            }
+
+            const budgets = await response.json();
+
+            container.innerHTML = "";
+
+            if (budgets.length === 0) {
+                container.textContent =
+                    "No budgets found for this month.";
+                return;
+            }
+
+            budgets.forEach(budget => {
+
+                const percentage = Number(budget.percentage);
+                const progress = Math.min(Math.max(percentage, 0), 100);
+
+                let color = "#16a34a";
+                let message = "Within budget";
+
+                if (budget.status === "WARNING") {
+                    color = "#f59e0b";
+                    message = "Warning: 80% budget used";
+
+                } else if (budget.status === "EXCEEDED") {
+                    color = "#dc2626";
+                    message = "Budget exceeded!";
+                }
+
+                const card = document.createElement("div");
+
+                card.style.cssText = `
+                    border: 1px solid #e2e8f0;
+                    padding: 20px;
+                    border-radius: 10px;
+                    margin-bottom: 15px;
+                `;
+
+                const heading = document.createElement("h3");
+                heading.textContent = budget.category;
+
+                const details = document.createElement("p");
+
+                details.style.margin = "12px 0";
+
+                details.textContent =
+                    `Budget: ${formatCurrency(budget.budgetAmount)} | ` +
+                    `Spent: ${formatCurrency(budget.spent)}`;
+
+                const remaining = document.createElement("p");
+
+                remaining.style.marginBottom = "12px";
+
+                remaining.textContent =
+                    `Remaining: ${formatCurrency(budget.remaining)}`;
+
+                const progressBar = document.createElement("div");
+
+                progressBar.style.cssText = `
+                    background: #e2e8f0;
+                    height: 10px;
+                    border-radius: 10px;
+                    overflow: hidden;
+                `;
+
+                const fill = document.createElement("div");
+
+                fill.style.cssText = `
+                    width: ${progress}%;
+                    height: 10px;
+                    background: ${color};
+                    border-radius: 10px;
+                `;
+
+                progressBar.appendChild(fill);
+
+                const status = document.createElement("p");
+
+                status.style.cssText = `
+                    color: ${color};
+                    font-weight: bold;
+                    margin-top: 12px;
+                `;
+
+                status.textContent =
+                    `${percentage.toFixed(2)}% used - ${message}`;
+
+                card.append(
+                    heading,
+                    details,
+                    remaining,
+                    progressBar,
+                    status
+                );
+
+                container.appendChild(card);
+
+            });
+
+        } catch (error) {
+
+            container.textContent = error.message;
+
+        }
+    }
+
+
+    // =====================================
+    // DASHBOARD AND CATEGORIES
+    // =====================================
+
+    async function loadDashboard() {
+
+        await loadSummary();
+        await loadTransactions();
+
+    }
+
+
+    async function loadCategories() {
+
+        try {
+
+            const response = await fetch(
+                "http://localhost:8080/api/categories"
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load categories");
+            }
+
+            const categories = await response.json();
+
+            const dropdown = document.getElementById("category");
+
+            dropdown.innerHTML =
+                '<option value="">Select Category</option>';
+
+            categories.forEach(category => {
+
+                const option = document.createElement("option");
+
+                option.value = category.id;
+
+                option.textContent =
+                    category.name + " (" + category.type + ")";
+
+                dropdown.appendChild(option);
+
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+        }
+    }
+
+
+    // =====================================
+    // SUMMARY
+    // =====================================
+
+    async function loadSummary() {
+
+        try {
+
+            const response = await fetch(`${API}/summary`);
+
+            if (!response.ok) {
+                throw new Error("Could not load summary");
+            }
+
+            const data = await response.json();
+
+            document.getElementById("totalIncome").innerText =
+                formatCurrency(data.totalIncome);
+
+            document.getElementById("totalExpense").innerText =
+                formatCurrency(data.totalExpense);
+
+            document.getElementById("balance").innerText =
+                formatCurrency(data.balance);
+
+            updateChart(data.totalIncome, data.totalExpense);
+
+        } catch (error) {
+
+            console.error(error);
+
+        }
+    }
+
+
+    // =====================================
+    // TRANSACTIONS
+    // =====================================
+
+    async function loadTransactions() {
+
+        try {
+
+            const response = await fetch(API);
+
+            if (!response.ok) {
+                throw new Error("Could not load transactions");
+            }
+
+            const transactions = await response.json();
+
+            const table = document.getElementById("transactionTable");
+
+            table.innerHTML = "";
+
+            if (transactions.length === 0) {
+
+                table.innerHTML =
+                    '<tr><td colspan="5">No transactions found</td></tr>';
+
+                return;
+            }
+
+            transactions.forEach(transaction => {
+
+                const row = document.createElement("tr");
+
+                const amountClass = transaction.type === "INCOME"
+                    ? "income-text"
+                    : "expense-text";
+
+                row.innerHTML = `
+                    <td>${escapeHTML(transaction.title)}</td>
+
+                    <td class="${amountClass}">
+                        ${formatCurrency(transaction.amount)}
+                    </td>
+
+                    <td>${escapeHTML(transaction.type)}</td>
+
+                    <td>${escapeHTML(transaction.date)}</td>
+
+                    <td>
+                        <button onclick="editTransaction(${transaction.id})">
+                            Edit
+                        </button>
+
+                        <button onclick="deleteTransaction(${transaction.id})">
+                            Delete
+                        </button>
+                    </td>
+                `;
+
+                table.appendChild(row);
+
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            document.getElementById("transactionTable").innerHTML =
+                '<tr><td colspan="5">Unable to load transactions</td></tr>';
+
+        }
+    }
+
+
+    // =====================================
+    // ADD AND UPDATE TRANSACTION
+    // =====================================
+
+    document.getElementById("transactionForm")
+        .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const categoryId =
+                document.getElementById("category").value;
+
+            if (!categoryId) {
+                document.getElementById("message").innerText =
+                    "Please select a category.";
+                return;
+            }
+
+            const transaction = {
+
+                title: document.getElementById("title").value,
+
+                amount: parseFloat(
+                    document.getElementById("amount").value
+                ),
+
+                type: document.getElementById("type").value,
+
+                date: document.getElementById("date").value,
+
+                description:
+                    document.getElementById("description").value,
+
+                category: {
+                    id: Number(categoryId)
+                },
+
+                // Development test account
+                user: {
+                    id: 1
+                }
+
+            };
+
+            const message = document.getElementById("message");
+
+            try {
+
+                const response = await fetch(
+                    editingId
+                        ? `${API}/${editingId}`
+                        : API,
+
+                    {
+                        method: editingId ? "PUT" : "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify(transaction)
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Transaction could not be saved");
+                }
+
+                message.style.color = "green";
+
+                message.innerText = editingId
+                    ? "Transaction updated successfully!"
+                    : "Transaction added successfully!";
+
+                this.reset();
+
+                editingId = null;
+
+                document.querySelector(
+                    "#transactionForm button[type='submit']"
+                ).innerText = "Add Transaction";
+
+                document.getElementById("date").value =
+                    new Date().toISOString().split("T")[0];
+
+                await loadDashboard();
+
+                await loadAllAnalytics();
+
+                await loadBudgetAnalytics();
+
+            } catch (error) {
+
+                message.style.color = "red";
+                message.innerText = error.message;
+
+            }
+
+        });
+
+
+    // =====================================
+    // EDIT TRANSACTION
+    // =====================================
+
+    async function editTransaction(id) {
+
+        try {
+
+            const response = await fetch(API);
+
+            if (!response.ok) {
+                throw new Error("Unable to retrieve transactions");
+            }
+
+            const transactions = await response.json();
+
+            const transaction = transactions.find(t => t.id === id);
+
+            if (!transaction) {
+                alert("Transaction not found");
+                return;
+            }
+
+            editingId = id;
+
+            document.getElementById("title").value =
+                transaction.title;
+
+            document.getElementById("amount").value =
+                transaction.amount;
+
+            document.getElementById("type").value =
+                transaction.type;
+
+            document.getElementById("date").value =
+                transaction.date;
+
+            document.getElementById("description").value =
+                transaction.description || "";
+
+            document.getElementById("category").value =
+                transaction.category?.id || "";
+
+            document.querySelector(
+                "#transactionForm button[type='submit']"
+            ).innerText = "Update Transaction";
+
+            document.getElementById("transactionForm").scrollIntoView({
+                behavior: "smooth"
+            });
+
+        } catch (error) {
+
+            alert("Unable to edit transaction");
+
+        }
+    }
+
+
+    // =====================================
+    // DELETE TRANSACTION
+    // =====================================
+
+    async function deleteTransaction(id) {
+
+        if (!confirm("Are you sure you want to delete this transaction?")) {
+            return;
+        }
+
+        try {
+
+            const response = await fetch(`${API}/${id}`, {
+                method: "DELETE"
+            });
+
+            if (!response.ok) {
+                throw new Error("Delete failed");
+            }
+
+            await loadDashboard();
+
+            await loadAllAnalytics();
+
+            await loadBudgetAnalytics();
+
+        } catch (error) {
+
+            alert(error.message);
+
+        }
+    }
+
+
+    // =====================================
+    // CSV IMPORT
+    // =====================================
+
+    async function importCSV() {
+
+        const fileInput = document.getElementById("csvFile");
+        const message = document.getElementById("importMessage");
+
+        if (!fileInput.files.length) {
+
+            message.innerText = "Please select a CSV file.";
+
+            return;
+        }
+
+        const formData = new FormData();
+
+        formData.append("file", fileInput.files[0]);
+        formData.append("userId", 1);
+
+        try {
+
+            const response = await fetch(
+                "/api/transactions/import-csv",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("CSV import failed");
+            }
+
+            const result = await response.json();
+
+            message.innerText =
+                `Imported: ${result.imported}, ` +
+                `Duplicates skipped: ${result.duplicatesSkipped}`;
+
+            fileInput.value = "";
+
+            await loadDashboard();
+
+            await loadAllAnalytics();
+
+            await loadBudgetAnalytics();
+
+        } catch (error) {
+
+            message.innerText = error.message;
+
+            console.error(error);
+
+        }
+    }
+
+
+    // =====================================
+    // MAIN INCOME VS EXPENSE CHART
+    // =====================================
+
+    function updateChart(income, expense) {
+
+        const ctx = document.getElementById("financeChart");
+
+        if (financeChart) {
+            financeChart.destroy();
+        }
+
+        financeChart = new Chart(ctx, {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: ["Income", "Expense"],
+
+                datasets: [{
+                    data: [
+                        Number(income),
+                        Number(expense)
+                    ],
+
+                    backgroundColor: [
+                        "#16a34a",
+                        "#dc2626"
+                    ],
+
+                    borderWidth: 0
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+
+            }
+
+        });
+    }
+
+
+    // =====================================
+    // HELPER FUNCTIONS
+    // =====================================
+
+    function formatCurrency(amount) {
+
+        return Number(amount || 0).toLocaleString("en-IN", {
+
+            style: "currency",
+            currency: "INR"
+
+        });
+
+    }
+
+
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+
+        })[character]);
+
+    }
+
+
+    // =====================================
+    // START DASHBOARD
+    // =====================================
+
+    async function initializeDashboard() {
+
+        await loadCategories();
+
+        await loadDashboard();
+
+        await loadBudgetAnalytics();
+
+        await loadAllAnalytics();
+
+    }
+
+    initializeDashboard();
+
+</script>
+
+</body>
+</html>
