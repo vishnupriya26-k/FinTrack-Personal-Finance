@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinTrack | Personal Finance</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: #f5f7fb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    color: #172033;
+}
+
+.container {
+    width: 100%;
+    max-width: 1100px;
+    min-height: 650px;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    background: white;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 15px 55px rgba(25, 40, 70, 0.10);
+}
+
+/* LEFT SIDE */
+
+.welcome {
+    background: linear-gradient(145deg, #102b4e, #176b59);
+    color: white;
+    padding: 55px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.logo span {
+    color: #55e0a1;
+}
+
+.welcome-content {
+    margin-top: 50px;
+}
+
+.welcome-content h1 {
+    font-size: 43px;
+    line-height: 1.2;
+    margin-bottom: 20px;
+}
+
+.welcome-content p {
+    color: #d2e4e0;
+    font-size: 16px;
+    line-height: 1.8;
+    max-width: 400px;
+}
+
+.features {
+    display: grid;
+    gap: 18px;
+    margin-top: 35px;
+}
+
+.feature {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: #e5f5ef;
+}
+
+.feature-icon {
+    width: 38px;
+    height: 38px;
+    background: rgba(255,255,255,0.14);
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+}
+
+.footer {
+    font-size: 12px;
+    color: #c3d8d1;
+}
+
+/* RIGHT SIDE */
+
+.login-section {
+    padding: 65px 55px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.login-section h2 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #8791a3;
+    margin-bottom: 35px;
+    font-size: 14px;
+}
+
+.form-group {
+    margin-bottom: 21px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dce2eb;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+    background: #fafbfd;
+}
+
+input:focus {
+    border-color: #168d69;
+    box-shadow: 0 0 0 3px rgba(22,141,105,0.10);
+}
+
+.password-box {
+    position: relative;
+}
+
+.password-box button {
+    position: absolute;
+    right: 13px;
+    top: 13px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: #168d69;
+}
+
+.options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 5px 0 25px;
+    font-size: 13px;
+}
+
+.remember {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.remember input {
+    width: auto;
+}
+
+a {
+    color: #168d69;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 15px;
+    background: #168d69;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.login-btn:hover {
+    background: #106c51;
+    transform: translateY(-2px);
+}
+
+.signup {
+    text-align: center;
+    font-size: 14px;
+    margin-top: 25px;
+    color: #778194;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0;
+    color: #a0a8b5;
+    font-size: 12px;
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    height: 1px;
+    background: #e5e8ee;
+    flex: 1;
+}
+
+.secure {
+    text-align: center;
+    font-size: 12px;
+    color: #98a1ae;
+}
+
+/* MOBILE */
+
+@media(max-width: 800px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome {
+        padding: 35px;
+    }
+
+    .welcome-content {
+        margin-top: 40px;
+    }
+
+    .welcome-content h1 {
+        font-size: 32px;
+    }
+
+    .login-section {
+        padding: 40px 30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="welcome">
+
+        <div class="logo">Fin<span>Track.</span></div>
+
+        <div class="welcome-content">
+
+            <h1>Take Control of Your Financial Future.</h1>
+
+            <p>
+                Track your income, manage expenses and build
+                better financial habits with FinTrack.
+            </p>
+
+            <div class="features">
+
+                <div class="feature">
+                    <div class="feature-icon">📊</div>
+                    <span>Smart Financial Analytics</span>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">💰</div>
+                    <span>Track Income & Expenses</span>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">🎯</div>
+                    <span>Manage Your Financial Goals</span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="footer">
+            © 2026 FinTrack. All rights reserved.
+        </div>
+
+    </div>
+
+    <div class="login-section">
+
+        <h2>Welcome Back!</h2>
+
+        <p class="subtitle">
+            Sign in to continue to your dashboard.
+        </p>
+
+        <form id="loginForm">
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+
+                <div class="password-box">
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        required>
+
+                    <button type="button" id="togglePassword">
+                        Show
+                    </button>
+                </div>
+            </div>
+
+            <div class="options">
+
+                <label class="remember">
+                    <input type="checkbox">
+                    Remember me
+                </label>
+
+<a href="/forgot-password.html">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="login-btn">
+                Sign In →
+            </button>
+
+        </form>
+
+        <div class="signup">
+            Don't have an account?
+            <a href="register.html">Create Account</a>
+        </div>
+
+        <div class="divider">FINANCIAL MANAGEMENT MADE SIMPLE</div>
+
+        <div class="secure">
+            🔒 Your financial journey starts here.
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const passwordInput = document.getElementById("password");
+const toggle = document.getElementById("togglePassword");
+const loginForm = document.getElementById("loginForm");
+
+toggle.addEventListener("click", function () {
+    if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+        toggle.textContent = "Hide";
+    } else {
+        passwordInput.type = "password";
+        toggle.textContent = "Show";
+    }
+});
+
+loginForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = passwordInput.value;
+    const loginButton = loginForm.querySelector(".login-btn");
+
+    loginButton.disabled = true;
+    loginButton.textContent = "Signing in...";
+
+    try {
+        const response = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: email,
+                password: password
+            })
+        });
+
+        if (!response.ok) {
+            alert("Invalid email or password. Please try again.");
+            return;
+        }
+
+        const user = await response.json();
+
+        sessionStorage.setItem("userId", user.id);
+        sessionStorage.setItem("userName", user.name);
+        sessionStorage.setItem("userEmail", user.email);
+
+        window.location.href = "/index.html";
+
+    } catch (error) {
+        console.error("Login error:", error);
+        alert("Unable to connect to server. Please try again.");
+    } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "Sign In →";
+    }
+});
+
+</script>
+
+</body>
+</html>

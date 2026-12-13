@@ -2,7 +2,10 @@
 package Fintrack.service;
 
 import Fintrack.entity.Transaction;
+import Fintrack.entity.User;
 import Fintrack.repository.TransactionRepository;
+import Fintrack.repository.UserRepository;
+
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -14,32 +17,62 @@ import java.util.HashMap;
 public class TransactionService {
 
     private final TransactionRepository repository;
+    private final UserRepository userRepository;
 
-    public TransactionService(TransactionRepository repository) {
+    public TransactionService(
+            TransactionRepository repository,
+            UserRepository userRepository) {
+
         this.repository = repository;
+        this.userRepository = userRepository;
     }
 
-    // Get all transactions
-    public List<Transaction> getAll() {
-        return repository.findAll();
+    // Get transactions belonging to a user
+    public List<Transaction> getAll(Long userId) {
+        return repository.findByUserId(userId);
     }
 
-    // Add transaction
-    public Transaction save(Transaction transaction) {
+    // Add transaction and assign logged-in user
+    public Transaction save(Transaction transaction, Long userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
+
+        transaction.setUser(user);
+
         return repository.save(transaction);
     }
 
-    // Delete transaction
-    public void delete(Long id) {
-        repository.deleteById(id);
-    }
-
-    // Update transaction
-    public Transaction update(Long id, Transaction updated) {
+    // Delete only the user's own transaction
+    public void delete(Long id, Long userId) {
 
         Transaction existing = repository.findById(id)
-            .orElseThrow(() ->
-                new RuntimeException("Transaction not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("Transaction not found"));
+
+        if (existing.getUser() == null ||
+                !existing.getUser().getId().equals(userId)) {
+            throw new RuntimeException("Unauthorized transaction access");
+        }
+
+        repository.delete(existing);
+    }
+
+    // Update only the user's own transaction
+    public Transaction update(
+            Long id,
+            Transaction updated,
+            Long userId) {
+
+        Transaction existing = repository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Transaction not found"));
+
+        if (existing.getUser() == null ||
+                !existing.getUser().getId().equals(userId)) {
+            throw new RuntimeException("Unauthorized transaction access");
+        }
 
         existing.setTitle(updated.getTitle());
         existing.setAmount(updated.getAmount());
@@ -50,14 +83,14 @@ public class TransactionService {
         return repository.save(existing);
     }
 
-    // Calculate dashboard summary
-    public Map<String, Object> getSummary() {
+    // Calculate dashboard summary for one user
+    public Map<String, Object> getSummary(Long userId) {
 
         BigDecimal income =
-            repository.sumAmountByType("INCOME");
+                repository.sumAmountByType(userId, "INCOME");
 
         BigDecimal expense =
-            repository.sumAmountByType("EXPENSE");
+                repository.sumAmountByType(userId, "EXPENSE");
 
         Map<String, Object> summary = new HashMap<>();
 
